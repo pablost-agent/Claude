@@ -1,0 +1,618 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>USCIS Naturalization Test</title>
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, sans-serif;
+            background: linear-gradient(135deg, #1a237e 0%, #0d47a1 50%, #b71c1c 100%);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+
+        .container {
+            background: white;
+            border-radius: 16px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+            max-width: 600px;
+            width: 100%;
+            overflow: hidden;
+        }
+
+        .header {
+            background: #1a237e;
+            color: white;
+            padding: 24px;
+            text-align: center;
+        }
+
+        .header h1 {
+            font-size: 1.5rem;
+            margin-bottom: 8px;
+        }
+
+        .header p {
+            opacity: 0.9;
+            font-size: 0.9rem;
+        }
+
+        .content {
+            padding: 32px;
+        }
+
+        .progress-bar {
+            background: #e0e0e0;
+            border-radius: 10px;
+            height: 8px;
+            margin-bottom: 24px;
+            overflow: hidden;
+        }
+
+        .progress-fill {
+            background: linear-gradient(90deg, #1a237e, #0d47a1);
+            height: 100%;
+            border-radius: 10px;
+            transition: width 0.3s ease;
+        }
+
+        .question-counter {
+            color: #666;
+            font-size: 0.9rem;
+            margin-bottom: 16px;
+        }
+
+        .question {
+            font-size: 1.25rem;
+            color: #333;
+            margin-bottom: 24px;
+            line-height: 1.5;
+        }
+
+        .options {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+
+        .option {
+            padding: 16px 20px;
+            border: 2px solid #e0e0e0;
+            border-radius: 12px;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            font-size: 1rem;
+            text-align: left;
+            background: white;
+        }
+
+        .option:hover {
+            border-color: #1a237e;
+            background: #f5f5f5;
+        }
+
+        .option.selected {
+            border-color: #1a237e;
+            background: #e8eaf6;
+        }
+
+        .option.correct {
+            border-color: #2e7d32;
+            background: #e8f5e9;
+            color: #2e7d32;
+        }
+
+        .option.incorrect {
+            border-color: #c62828;
+            background: #ffebee;
+            color: #c62828;
+        }
+
+        .option:disabled {
+            cursor: not-allowed;
+        }
+
+        .btn {
+            background: linear-gradient(90deg, #1a237e, #0d47a1);
+            color: white;
+            border: none;
+            padding: 16px 32px;
+            border-radius: 12px;
+            font-size: 1rem;
+            cursor: pointer;
+            transition: transform 0.2s, box-shadow 0.2s;
+            margin-top: 24px;
+            width: 100%;
+        }
+
+        .btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(26, 35, 126, 0.4);
+        }
+
+        .btn:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+            transform: none;
+            box-shadow: none;
+        }
+
+        .feedback {
+            padding: 16px;
+            border-radius: 12px;
+            margin-top: 16px;
+            font-size: 0.95rem;
+        }
+
+        .feedback.correct {
+            background: #e8f5e9;
+            color: #2e7d32;
+            border: 1px solid #a5d6a7;
+        }
+
+        .feedback.incorrect {
+            background: #ffebee;
+            color: #c62828;
+            border: 1px solid #ef9a9a;
+        }
+
+        .results {
+            text-align: center;
+        }
+
+        .score-circle {
+            width: 150px;
+            height: 150px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, #1a237e, #0d47a1);
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            margin: 0 auto 24px;
+            color: white;
+        }
+
+        .score-number {
+            font-size: 3rem;
+            font-weight: bold;
+        }
+
+        .score-label {
+            font-size: 0.9rem;
+            opacity: 0.9;
+        }
+
+        .results h2 {
+            color: #333;
+            margin-bottom: 16px;
+        }
+
+        .results p {
+            color: #666;
+            margin-bottom: 24px;
+            line-height: 1.6;
+        }
+
+        .pass {
+            color: #2e7d32;
+        }
+
+        .fail {
+            color: #c62828;
+        }
+
+        .start-screen {
+            text-align: center;
+        }
+
+        .start-screen h2 {
+            color: #333;
+            margin-bottom: 16px;
+        }
+
+        .start-screen p {
+            color: #666;
+            margin-bottom: 24px;
+            line-height: 1.6;
+        }
+
+        .start-screen ul {
+            text-align: left;
+            color: #666;
+            margin-bottom: 24px;
+            padding-left: 24px;
+        }
+
+        .start-screen li {
+            margin-bottom: 8px;
+        }
+
+        .hidden {
+            display: none;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>USCIS Naturalization Test</h1>
+            <p>Civics Practice Questions</p>
+        </div>
+
+        <div class="content">
+            <!-- Start Screen -->
+            <div id="start-screen" class="start-screen">
+                <h2>Welcome to the Civics Test</h2>
+                <p>This quiz simulates the civics portion of the U.S. naturalization test. You'll be asked 10 questions about American history and government.</p>
+                <ul>
+                    <li>10 multiple choice questions</li>
+                    <li>You need 6 correct answers to pass</li>
+                    <li>Take your time - there's no time limit</li>
+                </ul>
+                <button class="btn" onclick="startQuiz()">Start Quiz</button>
+            </div>
+
+            <!-- Quiz Screen -->
+            <div id="quiz-screen" class="hidden">
+                <div class="progress-bar">
+                    <div class="progress-fill" id="progress-fill"></div>
+                </div>
+                <div class="question-counter" id="question-counter">Question 1 of 10</div>
+                <div class="question" id="question"></div>
+                <div class="options" id="options"></div>
+                <div class="feedback hidden" id="feedback"></div>
+                <button class="btn hidden" id="next-btn" onclick="nextQuestion()">Next Question</button>
+            </div>
+
+            <!-- Results Screen -->
+            <div id="results-screen" class="results hidden">
+                <div class="score-circle">
+                    <div class="score-number" id="score-number">0</div>
+                    <div class="score-label">out of 10</div>
+                </div>
+                <h2 id="result-title"></h2>
+                <p id="result-message"></p>
+                <button class="btn" onclick="restartQuiz()">Try Again</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const allQuestions = [
+            {
+                question: "What is the supreme law of the land?",
+                options: ["The Declaration of Independence", "The Constitution", "The Bill of Rights", "Federal Law"],
+                correct: 1
+            },
+            {
+                question: "What does the Constitution do?",
+                options: ["Declares independence from Britain", "Sets up the government and protects basic rights", "Creates the military", "Establishes trade agreements"],
+                correct: 1
+            },
+            {
+                question: "The idea of self-government is in the first three words of the Constitution. What are these words?",
+                options: ["We the People", "In Order To", "United States of", "Freedom for All"],
+                correct: 0
+            },
+            {
+                question: "What is an amendment?",
+                options: ["A type of law", "A change or addition to the Constitution", "A court ruling", "A presidential order"],
+                correct: 1
+            },
+            {
+                question: "What do we call the first ten amendments to the Constitution?",
+                options: ["The Declaration of Rights", "The Bill of Rights", "The Freedom Amendments", "The Founding Principles"],
+                correct: 1
+            },
+            {
+                question: "How many amendments does the Constitution have?",
+                options: ["10", "21", "27", "33"],
+                correct: 2
+            },
+            {
+                question: "What is the economic system in the United States?",
+                options: ["Communist economy", "Socialist economy", "Capitalist/market economy", "Traditional economy"],
+                correct: 2
+            },
+            {
+                question: "What is the 'rule of law'?",
+                options: ["The President makes all the rules", "Everyone must follow the law", "Only citizens must follow laws", "Laws apply only to criminals"],
+                correct: 1
+            },
+            {
+                question: "Name one branch or part of the government.",
+                options: ["Congress", "The Military", "The Police", "The Media"],
+                correct: 0
+            },
+            {
+                question: "What stops one branch of government from becoming too powerful?",
+                options: ["The President", "Checks and balances", "The Supreme Court only", "Public voting"],
+                correct: 1
+            },
+            {
+                question: "Who is in charge of the executive branch?",
+                options: ["The Chief Justice", "The Speaker of the House", "The President", "The Senate Majority Leader"],
+                correct: 2
+            },
+            {
+                question: "Who makes federal laws?",
+                options: ["The President", "The Supreme Court", "Congress", "State Governors"],
+                correct: 2
+            },
+            {
+                question: "What are the two parts of the U.S. Congress?",
+                options: ["The House and the President", "The Senate and House of Representatives", "Democrats and Republicans", "The Cabinet and Supreme Court"],
+                correct: 1
+            },
+            {
+                question: "How many U.S. Senators are there?",
+                options: ["50", "100", "435", "538"],
+                correct: 1
+            },
+            {
+                question: "We elect a U.S. Senator for how many years?",
+                options: ["2 years", "4 years", "6 years", "8 years"],
+                correct: 2
+            },
+            {
+                question: "The House of Representatives has how many voting members?",
+                options: ["100", "270", "435", "538"],
+                correct: 2
+            },
+            {
+                question: "We elect a U.S. Representative for how many years?",
+                options: ["2 years", "4 years", "6 years", "8 years"],
+                correct: 0
+            },
+            {
+                question: "If the President can no longer serve, who becomes President?",
+                options: ["The Secretary of State", "The Vice President", "The Speaker of the House", "The Chief Justice"],
+                correct: 1
+            },
+            {
+                question: "Who is the Commander in Chief of the military?",
+                options: ["The Secretary of Defense", "The highest-ranking General", "The President", "The Joint Chiefs of Staff"],
+                correct: 2
+            },
+            {
+                question: "Who signs bills to become laws?",
+                options: ["The Vice President", "The Speaker of the House", "The President", "The Chief Justice"],
+                correct: 2
+            },
+            {
+                question: "Who vetoes bills?",
+                options: ["Congress", "The Supreme Court", "The President", "State Governors"],
+                correct: 2
+            },
+            {
+                question: "What does the President's Cabinet do?",
+                options: ["Makes laws", "Advises the President", "Interprets laws", "Elects the President"],
+                correct: 1
+            },
+            {
+                question: "What does the judicial branch do?",
+                options: ["Makes laws", "Enforces laws", "Reviews and explains laws", "Vetoes laws"],
+                correct: 2
+            },
+            {
+                question: "What is the highest court in the United States?",
+                options: ["Federal Court", "Court of Appeals", "The Supreme Court", "District Court"],
+                correct: 2
+            },
+            {
+                question: "How many justices are on the Supreme Court?",
+                options: ["7", "9", "11", "12"],
+                correct: 1
+            },
+            {
+                question: "Under our Constitution, some powers belong to the federal government. What is one power of the federal government?",
+                options: ["To provide schooling", "To issue driver's licenses", "To print money", "To set up local governments"],
+                correct: 2
+            },
+            {
+                question: "Under our Constitution, some powers belong to the states. What is one power of the states?",
+                options: ["To print money", "To declare war", "To provide schooling and education", "To create an army"],
+                correct: 2
+            },
+            {
+                question: "Who is the Governor of your state now?",
+                options: ["This varies by state", "The President appoints them", "The Vice President", "The Mayor"],
+                correct: 0
+            },
+            {
+                question: "What is the capital of the United States?",
+                options: ["New York City", "Philadelphia", "Washington, D.C.", "Los Angeles"],
+                correct: 2
+            },
+            {
+                question: "Where is the Statue of Liberty?",
+                options: ["Washington, D.C.", "New York Harbor", "Boston Harbor", "San Francisco Bay"],
+                correct: 1
+            },
+            {
+                question: "Why does the flag have 50 stars?",
+                options: ["For the 50 founding fathers", "For the 50 states", "For the 50 years of independence", "For the 50 original colonies"],
+                correct: 1
+            },
+            {
+                question: "Why does the flag have 13 stripes?",
+                options: ["For the 13 founding fathers", "For the 13 amendments", "For the original 13 colonies", "For the 13 years of the Revolution"],
+                correct: 2
+            },
+            {
+                question: "What is the name of the national anthem?",
+                options: ["America the Beautiful", "God Bless America", "The Star-Spangled Banner", "My Country 'Tis of Thee"],
+                correct: 2
+            },
+            {
+                question: "When do we celebrate Independence Day?",
+                options: ["July 4", "December 25", "November 11", "January 1"],
+                correct: 0
+            },
+            {
+                question: "What is one right or freedom from the First Amendment?",
+                options: ["Right to bear arms", "Freedom of speech", "Right to vote", "Right to a fair trial"],
+                correct: 1
+            },
+            {
+                question: "How many total amendments are in the Bill of Rights?",
+                options: ["5", "10", "15", "20"],
+                correct: 1
+            },
+            {
+                question: "What did the Declaration of Independence do?",
+                options: ["Freed the slaves", "Declared independence from Great Britain", "Established the Constitution", "Created the Bill of Rights"],
+                correct: 1
+            },
+            {
+                question: "What are two rights in the Declaration of Independence?",
+                options: ["Life and pursuit of happiness", "Speech and religion", "Bear arms and vote", "Trial and counsel"],
+                correct: 0
+            },
+            {
+                question: "What is freedom of religion?",
+                options: ["You must choose a religion", "You can practice any religion or not practice a religion", "The government chooses your religion", "Only certain religions are allowed"],
+                correct: 1
+            },
+            {
+                question: "What is the economic system in the United States?",
+                options: ["Socialism", "Communism", "Capitalism", "Feudalism"],
+                correct: 2
+            }
+        ];
+
+        let currentQuestions = [];
+        let currentQuestionIndex = 0;
+        let score = 0;
+        let answered = false;
+
+        function shuffleArray(array) {
+            const shuffled = [...array];
+            for (let i = shuffled.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [shuffled[i], shuffled[j]] = [shuffled[j], shuffled[i]];
+            }
+            return shuffled;
+        }
+
+        function startQuiz() {
+            currentQuestions = shuffleArray(allQuestions).slice(0, 10);
+            currentQuestionIndex = 0;
+            score = 0;
+            answered = false;
+
+            document.getElementById('start-screen').classList.add('hidden');
+            document.getElementById('quiz-screen').classList.remove('hidden');
+            document.getElementById('results-screen').classList.add('hidden');
+
+            showQuestion();
+        }
+
+        function showQuestion() {
+            const question = currentQuestions[currentQuestionIndex];
+
+            document.getElementById('progress-fill').style.width = `${((currentQuestionIndex) / 10) * 100}%`;
+            document.getElementById('question-counter').textContent = `Question ${currentQuestionIndex + 1} of 10`;
+            document.getElementById('question').textContent = question.question;
+
+            const optionsContainer = document.getElementById('options');
+            optionsContainer.innerHTML = '';
+
+            question.options.forEach((option, index) => {
+                const button = document.createElement('button');
+                button.className = 'option';
+                button.textContent = option;
+                button.onclick = () => selectAnswer(index);
+                optionsContainer.appendChild(button);
+            });
+
+            document.getElementById('feedback').classList.add('hidden');
+            document.getElementById('next-btn').classList.add('hidden');
+            answered = false;
+        }
+
+        function selectAnswer(selectedIndex) {
+            if (answered) return;
+            answered = true;
+
+            const question = currentQuestions[currentQuestionIndex];
+            const options = document.querySelectorAll('.option');
+            const feedback = document.getElementById('feedback');
+            const nextBtn = document.getElementById('next-btn');
+
+            options.forEach((option, index) => {
+                option.disabled = true;
+                if (index === question.correct) {
+                    option.classList.add('correct');
+                } else if (index === selectedIndex) {
+                    option.classList.add('incorrect');
+                }
+            });
+
+            if (selectedIndex === question.correct) {
+                score++;
+                feedback.textContent = 'Correct!';
+                feedback.className = 'feedback correct';
+            } else {
+                feedback.textContent = `Incorrect. The correct answer is: ${question.options[question.correct]}`;
+                feedback.className = 'feedback incorrect';
+            }
+
+            feedback.classList.remove('hidden');
+            nextBtn.classList.remove('hidden');
+
+            if (currentQuestionIndex === 9) {
+                nextBtn.textContent = 'See Results';
+            } else {
+                nextBtn.textContent = 'Next Question';
+            }
+        }
+
+        function nextQuestion() {
+            currentQuestionIndex++;
+
+            if (currentQuestionIndex >= 10) {
+                showResults();
+            } else {
+                showQuestion();
+            }
+        }
+
+        function showResults() {
+            document.getElementById('quiz-screen').classList.add('hidden');
+            document.getElementById('results-screen').classList.remove('hidden');
+
+            document.getElementById('score-number').textContent = score;
+
+            const titleEl = document.getElementById('result-title');
+            const messageEl = document.getElementById('result-message');
+
+            if (score >= 6) {
+                titleEl.textContent = 'Congratulations! You Passed!';
+                titleEl.className = 'pass';
+                messageEl.textContent = `You answered ${score} out of 10 questions correctly. On the actual USCIS civics test, you need to answer 6 out of 10 questions correctly to pass. Great job!`;
+            } else {
+                titleEl.textContent = 'Keep Studying!';
+                titleEl.className = 'fail';
+                messageEl.textContent = `You answered ${score} out of 10 questions correctly. On the actual USCIS civics test, you need to answer 6 out of 10 questions correctly to pass. Don't give up - review the material and try again!`;
+            }
+        }
+
+        function restartQuiz() {
+            document.getElementById('results-screen').classList.add('hidden');
+            document.getElementById('start-screen').classList.remove('hidden');
+        }
+    </script>
+</body>
+</html>
